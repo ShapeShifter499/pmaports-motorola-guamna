@@ -1,0 +1,45 @@
+# Reference: <https://postmarketos.org/devicepkg>
+maintainer="Lance <Gero3977@gmail.com>"
+pkgname=device-motorola-guamna
+pkgdesc="Motorola Moto G Play (2021)"
+pkgver=1
+pkgrel=0
+url="https://github.com/ShapeShifter499/moto-g-play-2021-port"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+# Firmware is never packaged: msm-firmware-loader mounts the phone's own
+# modem/bluetooth/dsp partitions read-only at boot and links their blobs.
+depends="
+	linux-firmware-ath10k
+	linux-motorola-guamna
+	mkbootimg
+	msm-firmware-loader
+	postmarketos-base
+	soc-qcom
+	soc-qcom-modem
+"
+makedepends="devicepkg-dev"
+source="
+	deviceinfo
+	kernel-cmdline.conf
+"
+
+build() {
+	devicepkg_build $startdir $pkgname
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+
+	# ath10k looks for board-2.bin (linux-firmware has no guamna entry), then
+	# board.bin. The guamna board file is on the phone's modem partition, which
+	# msm-firmware-loader links under /run at boot.
+	install -d "$pkgdir"/lib/firmware/ath10k/WCN3990/hw1.0
+	ln -s /run/msm-firmware-loader/target/bdwlan_guamna_ipa.bin \
+		"$pkgdir"/lib/firmware/ath10k/WCN3990/hw1.0/board.bin
+}
+sha512sums="
+4e97159ed52ce2990dec32c7c3f45759e7dd9e4c394a45e3996ee3d77e38b644ec8b43ceb93f2ccdc499bda71c77fd68da32805587bb9eb7d8cab4b6f06b7888  deviceinfo
+33d96aafa3d5e69b4b88ad05972c2a4126de0ee6d9c9195f639f3b916010fb34c821e20b4bcc7a90ac5f76e1cdbfb9ff60acc8b89305e25c69b94feec7810313  kernel-cmdline.conf
+"

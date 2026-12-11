@@ -1,0 +1,50 @@
+# Reference: <https://postmarketos.org/deviceinfo>
+# Please use double quotes only. You can source this file in shell scripts.
+
+deviceinfo_format_version="0"
+deviceinfo_name="Motorola Moto G Play (2021)"
+deviceinfo_manufacturer="Motorola"
+deviceinfo_codename="motorola-guamna"
+deviceinfo_year="2021"
+deviceinfo_arch="aarch64"
+
+# Device related
+deviceinfo_chassis="handset"
+deviceinfo_drm="true"
+deviceinfo_external_storage="true"
+deviceinfo_screen_width="720"
+deviceinfo_screen_height="1600"
+deviceinfo_rootfs_image_sector_size="512"
+
+# Bootloader related
+# The Moto ABL (MBM-3.0) resets before the kernel runs unless the command
+# line holds the exact token console=ttyMSM0,115200n8 (bisected on the
+# device, 2026-12-05); it then rewrites every console= to console=null.
+# It is in kernel-cmdline.conf.
+#
+# The ABL also refuses a mainline DTB in the boot.img dtb section: it only
+# boots its own SoC base DTBs, then overlays the dtbo partition on them
+# (measured 2026-12-11). The kernel therefore carries the mainline DTB
+# itself (linux-motorola-guamna, ARM64_MOTOROLA_CAPRI_BOOT) and Linux never
+# uses the dtb section. boot-deploy requires a DTB for header v2, so the
+# mainline one is named here; before booting, the dtb section must be
+# replaced with the phone's own (from its stock boot image). The helper
+# that does this lives in the moto-g-play-2021-guamna-pmos-packages repo.
+deviceinfo_flash_method="fastboot"
+deviceinfo_generate_bootimg="true"
+deviceinfo_header_version="2"
+deviceinfo_dtb="qcom/sm4250-motorola-guamna"
+deviceinfo_flash_pagesize="4096"
+deviceinfo_flash_offset_base="0x00000000"
+deviceinfo_flash_offset_kernel="0x00008000"
+deviceinfo_flash_offset_ramdisk="0x01000000"
+deviceinfo_flash_offset_second="0x00000000"
+deviceinfo_flash_offset_tags="0x00000100"
+deviceinfo_flash_offset_dtb="0x01f00000"
+deviceinfo_initfs_compression="zstd:fast"
+
+# USB gadget IDs: not the pmOS default 18d1:d001, which lsusb shows as a
+# Nexus 4 bootloader. Linux Foundation gadget IDs, as on lg-joan.
+deviceinfo_usb_idVendor="0x1d6b"
+deviceinfo_usb_idProduct="0x0104"
+deviceinfo_usb_serialnumber="motorola-guamna"

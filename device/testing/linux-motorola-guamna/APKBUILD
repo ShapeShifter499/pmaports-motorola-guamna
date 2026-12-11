@@ -1,0 +1,107 @@
+# Reference: <https://postmarketos.org/vendorkernel>
+# Mainline Linux (torvalds v7.3) for the Moto G Play 2021, plus the Moto G10
+# (capri) bootloader layer by Michael McAllister and the guamna DTS.
+# Kernel config: lg-joan's (arm64 defconfig trimmed to ARCH_QCOM, with pmOS's
+# kconfigcheck "community" requirements except hardening, which needs
+# a Clang CFI build) plus the SM6115/SM4250 options the
+# guamna bring-up needed, and ARM64_MOTOROLA_CAPRI_BOOT.
+maintainer="Lance <Gero3977@gmail.com>"
+_flavor="motorola-guamna"
+_dtb="qcom/sm4250-motorola-guamna"   # must match deviceinfo_dtb
+pkgname=linux-$_flavor
+pkgver=7.3.0
+pkgrel=0
+_commit=fe34a5a102499c8ba3244df8102394538d0c942d
+pkgdesc="Mainline kernel for the Motorola Moto G Play (2021)"
+arch="aarch64"
+_carch="arm64"
+_config="config-$_flavor.$arch"
+url="https://github.com/ShapeShifter499/linux-moto-g-play-2021-guamna"
+license="GPL-2.0-only"
+options="!strip !check !tracedeps
+	pmb:cross-native
+	pmb:kconfigcheck-accessibility
+	pmb:kconfigcheck-community_various
+	pmb:kconfigcheck-containers
+	pmb:kconfigcheck-debug
+	pmb:kconfigcheck-filesystems
+	pmb:kconfigcheck-immutable
+	pmb:kconfigcheck-input
+	pmb:kconfigcheck-iwd
+	pmb:kconfigcheck-netboot
+	pmb:kconfigcheck-netmount
+	pmb:kconfigcheck-nftables
+	pmb:kconfigcheck-usb
+	pmb:kconfigcheck-usb_gadgets
+	pmb:kconfigcheck-waydroid
+	pmb:kconfigcheck-wine
+	pmb:kconfigcheck-wireguard
+	pmb:kconfigcheck-zram
+"
+makedepends="
+	bash
+	bc
+	bison
+	elfutils-dev
+	findutils
+	flex
+	linux-headers
+	openssl-dev
+	pahole
+	perl
+	postmarketos-installkernel
+	python3
+	xz
+	zlib-dev
+"
+
+source="
+	$pkgname-$_commit.tar.gz::$url/archive/$_commit.tar.gz
+	$_config
+"
+builddir="$srcdir/linux-moto-g-play-2021-guamna-$_commit"
+
+prepare() {
+	default_prepare
+	cp "$srcdir/$_config" .config
+}
+
+build() {
+	unset LDFLAGS
+	_make() {
+		make ARCH="$_carch" CC="${CC:-gcc}" \
+			KBUILD_BUILD_VERSION="$((pkgrel + 1))-$_flavor" "$@"
+	}
+	# The DTB is embedded in the kernel (the Moto ABL only boots its own
+	# DTBs), so build it first and generate the header the kernel includes.
+	_make "$_dtb.dtb"
+	python3 scripts/capri/embed-dtb.py \
+		"arch/$_carch/boot/dts/$_dtb.dtb" include/generated/capri-dtb.h
+	_make Image modules
+	# The ABL loads the kernel at base + 0x80000; the wrapper puts the
+	# unchanged Image at a 2 MiB-aligned offset and branches to it.
+	python3 scripts/capri/wrap-image.py arch/$_carch/boot/Image \
+		arch/$_carch/boot/Image.guamna
+}
+
+package() {
+	install -Dm644 "$builddir/arch/$_carch/boot/Image.guamna" \
+		"$pkgdir/boot/vmlinuz"
+
+	make modules_install \
+		ARCH="$_carch" \
+		INSTALL_MOD_PATH="$pkgdir" \
+		INSTALL_MOD_STRIP=1
+
+	install -Dm644 "$builddir/arch/$_carch/boot/dts/${_dtb}.dtb" \
+		"$pkgdir/boot/dtbs/${_dtb}.dtb"
+	rm -f "$pkgdir"/lib/modules/*/build "$pkgdir"/lib/modules/*/source
+
+	install -D "$builddir/include/config/kernel.release" \
+		"$pkgdir/usr/share/kernel/$_flavor/kernel.release"
+}
+
+sha512sums="
+d08b1059bd39de9d88aec5190fe5650357ba68966494688959822dfbce3b5291bc2479fad6a13a3aa489cf6bf7c75d5a6abb84922c770d3c883bb1c5eeee237b  linux-motorola-guamna-fe34a5a102499c8ba3244df8102394538d0c942d.tar.gz
+a0f2d60e5f8a2555f087e6fcc1948fa057fb2e49072c50729551f4ea83b42b0070b16df2696538454c866842ab8cb7e10db820924f3539e069dde3b69f953c51  config-motorola-guamna.aarch64
+"
