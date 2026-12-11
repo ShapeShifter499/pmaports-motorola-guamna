@@ -3,14 +3,17 @@ maintainer="Lance <Gero3977@gmail.com>"
 pkgname=device-motorola-guamna
 pkgdesc="Motorola Moto G Play (2021)"
 pkgver=1
-pkgrel=0
+pkgrel=1
 url="https://github.com/ShapeShifter499/moto-g-play-2021-port"
 license="MIT"
 arch="aarch64"
 options="!check !archcheck"
-# Firmware is never packaged: msm-firmware-loader mounts the phone's own
-# modem/bluetooth/dsp partitions read-only at boot and links their blobs.
+# Motorola firmware is never packaged: msm-firmware-loader mounts the phone's
+# own modem/bluetooth/dsp partitions read-only at boot and links their blobs
+# (including the GPU zap shader, a610_zap.mbn). The Adreno 610 SQE microcode
+# is generic and comes from linux-firmware.
 depends="
+	firmware-qcom-adreno-a610
 	linux-firmware-ath10k
 	linux-motorola-guamna
 	mkbootimg

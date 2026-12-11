@@ -10,8 +10,8 @@ _flavor="motorola-guamna"
 _dtb="qcom/sm4250-motorola-guamna"   # must match deviceinfo_dtb
 pkgname=linux-$_flavor
 pkgver=7.3.0
-pkgrel=0
-_commit=fe34a5a102499c8ba3244df8102394538d0c942d
+pkgrel=1
+_commit=e8210f37ba80053af8a82bd349739b96daafed3e
 pkgdesc="Mainline kernel for the Motorola Moto G Play (2021)"
 arch="aarch64"
 _carch="arm64"
@@ -102,6 +102,6 @@ package() {
 }
 
 sha512sums="
-d08b1059bd39de9d88aec5190fe5650357ba68966494688959822dfbce3b5291bc2479fad6a13a3aa489cf6bf7c75d5a6abb84922c770d3c883bb1c5eeee237b  linux-motorola-guamna-fe34a5a102499c8ba3244df8102394538d0c942d.tar.gz
-a0f2d60e5f8a2555f087e6fcc1948fa057fb2e49072c50729551f4ea83b42b0070b16df2696538454c866842ab8cb7e10db820924f3539e069dde3b69f953c51  config-motorola-guamna.aarch64
+e72ec508b396f6439d1a9b5bacb647e3b4db7f00accf1bf37fae93c5d654e8b2c360e8cce5926350d55fdea8c53d8776be08d08504c3f6c011b403b875482339  linux-motorola-guamna-e8210f37ba80053af8a82bd349739b96daafed3e.tar.gz
+7ccda407b7981028fe651f015d4aebdc333091b2a39d620fb5ab3adbd1dfd1c1e83aa59e6c2b6b0947d23141e99e3fc773c7d293e945749f2a129f66b0fb4ae1  config-motorola-guamna.aarch64
 "
